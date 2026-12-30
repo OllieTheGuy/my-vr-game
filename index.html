@@ -12,11 +12,15 @@
           var me = this.el.object3D.position;
           var fountain = document.querySelector('#fountain').object3D.position;
           var near = Math.hypot(me.x - fountain.x, me.z - fountain.z) < 2;
-          var change = near ? 25 : -3;   // refill speed and leak speed
-          this.water = Math.min(100, this.water + change * delta / 1000);
+
+          var up = new THREE.Vector3(0, 1, 0).applyQuaternion(this.el.object3D.quaternion);
+          var tipped = up.y < 0.7;   // tipped more than about 45 degrees
+          var change = near ? 25 : (tipped ? -10 : 0);   // refill, spill, or stay full
+          this.water = Math.max(0, Math.min(100, this.water + change * delta / 1000));
 
           var message = 'CUPS!  Water: ' + Math.ceil(this.water) + '%';
           if (near) message += '  Refilling...';
+          else if (tipped) message += '  Spilling!';
 
           if (this.water <= 0) {
             this.water = 100;
