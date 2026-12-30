@@ -1,16 +1,47 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <title>CUPS!</title>
     <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+    <script>
+      AFRAME.registerComponent('cup-water', {
+        init: function () {
+          this.water = 100;
+        },
+        tick: function (time, delta) {
+          var me = this.el.object3D.position;
+          var fountain = document.querySelector('#fountain').object3D.position;
+          var near = Math.hypot(me.x - fountain.x, me.z - fountain.z) < 2;
+          var change = near ? 25 : -3;   // refill speed and leak speed
+          this.water = Math.min(100, this.water + change * delta / 1000);
+
+          var message = 'CUPS!  Water: ' + Math.ceil(this.water) + '%';
+          if (near) message += '  Refilling...';
+
+          if (this.water <= 0) {
+            this.water = 100;
+            me.set(0, 1.6, 0);   // back to the start
+          }
+          document.querySelector('#hud').setAttribute('value', message);
+        }
+      });
+    </script>
   </head>
   <body>
     <a-scene>
       <a-sky color="#0b1026"></a-sky>
       <a-plane rotation="-90 0 0" width="30" height="30" color="#234d20"></a-plane>
-      <a-box position="-2 0.5 -5" color="#8b5a2b"></a-box>
-      <a-sphere position="1 1.5 -4" radius="0.5" color="white" opacity="0.6"
-        animation="property: position; to: 1 2 -4; dir: alternate; loop: true; dur: 1500">
-      </a-sphere>
+
+      <!-- Water fountain -->
+      <a-entity id="fountain" position="4 0 -8">
+        <a-cylinder position="0 0.5 0" radius="0.4" height="1" color="#999999"></a-cylinder>
+        <a-cylinder position="0 1.05 0" radius="0.7" height="0.15" color="#33aaff"></a-cylinder>
+      </a-entity>
+
+      <!-- You -->
+      <a-entity camera look-controls wasd-controls="acceleration: 25" position="0 1.6 0" cup-water>
+        <a-text id="hud" position="0 -0.4 -1" align="center" width="1.5"></a-text>
+      </a-entity>
     </a-scene>
   </body>
 </html>
